@@ -128,6 +128,18 @@ const T = {
     lateSerioBody: 'Quem leva a sério não negocia com a preguiça. Vai agora.',
     missLeve: (h) => `Era às ${h}. Tudo bem, ainda dá.`,
     missLeveBody: 'Pensa só nos próximos 5 minutos: troca de roupa e sai de casa. Só isso.',
+    puto: {
+      ask: ['Que horas você vai treinar hoje, porra?', 'Não achei horário no seu dia. Escolhe um agora e para de enrolar.'],
+      'chase:ask': ['Cadê o horário do treino, caralho?', 'Me diz que horas você vai. Sem horário, você não vai.'],
+      'chase:ask2': ['Metade do dia e nada de treino marcado, porra', 'Escolhe agora: fim de tarde ou noite. Simples assim.'],
+      'chase:late': ['Já está ficando tarde, caralho', 'Vai deixar mais um dia ir pro lixo? Levanta e vai.'],
+      'chase:five': ['Missão de hoje: chegar na academia, porra', 'Próximos 5 minutos: roupa, garrafinha e porta. Só isso.'],
+      'chase:was': ['Era pra você já estar treinando, caralho', 'Já saiu de casa? Se não, sai agora.'],
+      'chase:miss': ['Você disse que ia e não foi, porra', 'Ainda dá tempo. 30 minutos contam. Vai.'],
+      go: ['Hora de se arrumar, caralho', 'Roupa, garrafinha e porta. Em 15 minutos você está saindo.'],
+      checkin: ['Presta contas, porra', 'Leva 1 minuto. E sem mentir, que quem se ferra é você.'],
+      late: ['Cadê a prestação de contas, caralho?', 'Se não prestar contas, o dia de hoje vai pro lixo.'],
+    },
     chaseWas: (h) => `Era às ${h}. Já saiu de casa?`,
     chaseWasBody: 'Ainda dá tempo. Abre e me diz se você está a caminho.',
   },
@@ -212,6 +224,18 @@ const T = {
     lateSerioBody: "If you're serious, you don't negotiate with laziness. Go now.",
     missLeve: (h) => `It was at ${h}. That's okay, there's still time.`,
     missLeveBody: 'Just think about the next 5 minutes: change clothes and leave the house. That is all.',
+    puto: {
+      ask: ['What time are you training today, damn it?', "No workout time in your day. Pick one now and stop stalling."],
+      'chase:ask': ["Where's your workout time, damn it?", "Tell me when you're going. No time, no workout."],
+      'chase:ask2': ['Half the day gone and no workout set, damn it', 'Pick now: late afternoon or night. Simple.'],
+      'chase:late': ["It's getting late, damn it", 'Gonna throw away another day? Get up and go.'],
+      'chase:five': ["Today's mission: get to the gym, damn it", 'Next 5 minutes: clothes, bottle, door. That is all.'],
+      'chase:was': ['You should be training by now, damn it', "Left the house yet? If not, leave now."],
+      'chase:miss': ["You said you'd go and you didn't, damn it", 'Still time. 30 minutes counts. Go.'],
+      go: ['Time to get ready, damn it', "Clothes, bottle, door. You're leaving in 15 minutes."],
+      checkin: ['Check in, damn it', "Takes 1 minute. And don't lie, you're the one who loses."],
+      late: ["Where's your check-in, damn it?", "Without it, today goes in the trash."],
+    },
     chaseWas: (h) => `It was supposed to be at ${h}. Have you left yet?`,
     chaseWasBody: "There's still time. Open and tell me if you're on your way.",
   },
@@ -296,6 +320,18 @@ const T = {
     lateSerioBody: 'Quien va en serio no negocia con la pereza. Ve ahora.',
     missLeve: (h) => `Era a las ${h}. Tranquilo, aún hay tiempo.`,
     missLeveBody: 'Piensa solo en los próximos 5 minutos: cámbiate y sal de casa. Solo eso.',
+    puto: {
+      ask: ['¿A qué hora vas a entrenar hoy, carajo?', 'No hay horario en tu día. Elige uno ahora y deja de enrollar.'],
+      'chase:ask': ['¿Dónde está la hora del entreno, carajo?', 'Dime a qué hora vas. Sin hora, no vas.'],
+      'chase:ask2': ['Medio día y nada de entreno, carajo', 'Elige ahora: tarde o noche. Así de simple.'],
+      'chase:late': ['Ya se está haciendo tarde, carajo', '¿Vas a tirar otro día a la basura? Levántate y ve.'],
+      'chase:five': ['Misión de hoy: llegar al gimnasio, carajo', 'Próximos 5 minutos: ropa, botella y puerta. Solo eso.'],
+      'chase:was': ['Ya deberías estar entrenando, carajo', '¿Ya saliste de casa? Si no, sal ahora.'],
+      'chase:miss': ['Dijiste que ibas y no fuiste, carajo', 'Aún hay tiempo. 30 minutos cuentan. Ve.'],
+      go: ['Hora de prepararte, carajo', 'Ropa, botella y puerta. En 15 minutos sales.'],
+      checkin: ['Rinde cuentas, carajo', 'Toma 1 minuto. Y sin mentir, que el que pierde eres tú.'],
+      late: ['¿Dónde está tu rendición de cuentas, carajo?', 'Si no rindes cuentas, hoy va a la basura.'],
+    },
     chaseWas: (h) => `Era a las ${h}. ¿Ya saliste de casa?`,
     chaseWasBody: 'Aún hay tiempo. Abre y dime si vas en camino.',
   },
@@ -582,6 +618,8 @@ async function tick() {
       let msg = sl.kind !== 'status' ? compose(sl, s, now, L, used) : null
       if (msg && used.has(msg.key)) msg = null // a mesma mensagem não sai duas vezes no dia
       msg = msg || status(s, now, L, used)
+      // tom "puto da vida": as cobranças principais saem com palavrão (xinga a preguiça, nunca a pessoa)
+      if (msg && d.profile?.tone === 'puto' && L.puto?.[msg.key]) msg = { ...msg, title: L.puto[msg.key][0], body: L.puto[msg.key][1] }
       // marca o horário como usado mesmo sem mensagem, para não tentar de novo
       await q(`insert into notif_log (user_id, kind, dedupe, title, body, ok) values ($1, 'coach', $2, $3, $4, false) on conflict do nothing`, [r.id, slotKey, msg?.title || '-', msg?.body || '-'])
       used.add(`slot${sl.id}`)

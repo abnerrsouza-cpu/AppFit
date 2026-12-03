@@ -15,7 +15,7 @@ import { type AppState, type PlanMode, type Profile, bmi, currentWeight, newId, 
 
 type Section = null | 'perfil' | 'fotos' | 'rotina' | 'treino' | 'dieta' | 'agenda' | 'relogio' | 'carta' | 'integracoes'
 
-export function Menu({ s, user = null, onUser, onLogout, onHow, onConquistas, onRanking, onPlano, onAgua, onAdmin, adminPending = 0, onPreviewIntro, initialSec = null, onOpened }: { s: AppState; user?: User | null; onUser?: (u: User) => void; onLogout?: () => void; onHow?: () => void; onConquistas?: () => void; onRanking?: () => void; onPlano?: () => void; onAgua?: () => void; onAdmin?: () => void; adminPending?: number; onPreviewIntro?: () => void; initialSec?: string | null; onOpened?: () => void }) {
+export function Menu({ s, user = null, onUser, onLogout, onHow, onConquistas, onRanking, onPlano, onAgua, onBesteiras, onAdmin, adminPending = 0, onPreviewIntro, initialSec = null, onOpened }: { s: AppState; user?: User | null; onUser?: (u: User) => void; onLogout?: () => void; onHow?: () => void; onConquistas?: () => void; onRanking?: () => void; onPlano?: () => void; onAgua?: () => void; onBesteiras?: () => void; onAdmin?: () => void; adminPending?: number; onPreviewIntro?: () => void; initialSec?: string | null; onOpened?: () => void }) {
   const [sec, setSec] = useState<Section>(initialSec as Section)
   useEffect(() => {
     if (initialSec) onOpened?.()
@@ -93,6 +93,16 @@ export function Menu({ s, user = null, onUser, onLogout, onHow, onConquistas, on
           {t('Planos')}
           <Info text={t('Seu treino de cada dia da semana e suas refeições. Cada refeição vira uma cobrança no horário.')} />
         </span>
+        <button type="button" className="menu-row" onClick={onBesteiras}>
+          <span className="menu-ic">
+            <Icon name="food" size={20} />
+          </span>
+          <span>
+            <b>{t('Controle de besteiras')}</b>
+            <small>{t('O que você comeu fora do plano')}</small>
+          </span>
+          <Icon name="chevR" size={18} />
+        </button>
         <button type="button" className="menu-row" onClick={onAgua}>
           <span className="menu-ic">
             <Icon name="droplet" size={20} />

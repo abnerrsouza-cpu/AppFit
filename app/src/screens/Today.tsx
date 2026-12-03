@@ -4,6 +4,7 @@ import { Locked } from '../components/Locked'
 import { notifyStatus } from '../notify'
 import { trainLocked } from '../focus'
 import { WaterCard } from '../components/WaterCard'
+import { JunkCard } from '../components/JunkCard'
 import type { DetailKind } from './Detalhe'
 import { type RankRow, type User, api } from '../api'
 import { useLatestPhoto, useRefPhoto } from '../usePhotos'
@@ -255,6 +256,7 @@ export function Today({ s, user, go, goMenu, openCheckin, owes, onMission, openC
           </section>
 
           <WaterCard s={s} onOpen={() => go('agua')} />
+          <JunkCard s={s} onOpen={() => go('besteiras')} />
 
           <section className="card block">
             <div className="block-h">

@@ -5,15 +5,23 @@ import { Info } from '../components/Info'
 import { isStandalone, notifyStatus } from '../notify'
 import { InstallStep, NotifyStep } from '../components/InstallGuide'
 import { FirstPhotos } from '../components/FirstPhotos'
-import { toneLabel } from '../psych'
 import { t, weekday } from '../i18n'
 import { type AppState, type Moment, type Profile, type Tone, getProjeto, resetToDemo, setState, today } from '../store'
 import { PdfImport } from '../components/PdfImport'
+import { TONE_KEY, ToneChoice } from '../components/ToneChoice'
 import { LangPicker } from './Menu'
 import { AvatarPicker } from '../components/AvatarPicker'
 
 type StepId = 'welcome' | 'name' | 'moment' | 'goal' | 'body' | 'routine' | 'train' | 'diet' | 'cardio' | 'tone' | 'letter' | 'photos' | 'notif'
-const STEPS: StepId[] = ['welcome', 'name', 'moment', 'goal', 'body', 'routine', 'train', 'diet', 'cardio', 'tone', 'letter', 'photos', 'notif']
+const ALL_STEPS: StepId[] = ['welcome', 'name', 'moment', 'goal', 'body', 'routine', 'train', 'diet', 'cardio', 'tone', 'letter', 'photos', 'notif']
+// tom já escolhido logo depois de criar a conta; avisos já ativados antes de criar a conta
+const toneChosen = () => {
+  try {
+    return !!localStorage.getItem(TONE_KEY)
+  } catch {
+    return false
+  }
+}
 
 const MOMENTS: { id: Moment; icon: string; title: string; sub: string; reply: string }[] = [
   { id: 'nunca', icon: 'star', title: 'Nunca treinei de verdade', sub: 'Quero começar do zero', reply: 'Perfeito. A gente vai no passo a passo: primeiro criar o hábito, depois o resto.' },
@@ -32,9 +40,18 @@ const WD = [1, 2, 3, 4, 5, 6, 0]
 
 export function Onboarding({ p0, s, userId, hasServerAvatar }: { p0: Profile; s: AppState; userId?: number; hasServerAvatar?: boolean }) {
   const [step, setStep] = useState(0)
-  const [p, setP] = useState<Profile>(p0)
+  const [p, setP] = useState<Profile>(() => {
+    let tone: Tone | null = null
+    try {
+      tone = localStorage.getItem(TONE_KEY) as Tone | null
+    } catch {
+      /* ignora */
+    }
+    return tone ? { ...p0, tone } : p0
+  })
   const [signed, setSigned] = useState(false)
   const upd = (patch: Partial<Profile>) => setP((x) => ({ ...x, ...patch }))
+  const [STEPS] = useState(() => ALL_STEPS.filter((x) => !(x === 'tone' && toneChosen()) && !(x === 'notif' && isStandalone() && notifyStatus() === 'granted')))
   const total = STEPS.length
   const id = STEPS[step]
   const first = p.name.trim().split(' ')[0]
@@ -334,24 +351,8 @@ export function Onboarding({ p0, s, userId, hasServerAvatar }: { p0: Profile; s:
             {t('Quão duro eu posso ser?')}
             <Info text={t('O tom das mensagens do treinador. Dá para trocar depois, no sino da tela Hoje.')} />
           </h1>
-          <p className="lead">{p.moment === 'desanimado' || p.moment === 'nunca' ? t('Para começar, a maioria escolhe Parceiro. Dá para mudar depois.') : t('Dá para mudar depois. A maioria escolhe Treinador.')}</p>
-          <div className="tone-pick col">
-            {(Object.keys(toneLabel()) as Tone[]).map((tn) => (
-              <button key={tn} type="button" aria-pressed={p.tone === tn} className={`tone tone-${tn} ${p.tone === tn ? 'on' : ''}`} onClick={() => upd({ tone: tn })}>
-                <b>{toneLabel()[tn].name}</b>
-                <small>{toneLabel()[tn].desc}</small>
-                <em>
-                  {t(
-                    {
-                      parceiro: '"Dia difícil. Acontece, mas não vira hábito."',
-                      treinador: '"Meio-termo não muda corpo nenhum."',
-                      sargento: '"Hoje foi dinheiro jogado fora."',
-                    }[tn]
-                  )}
-                </em>
-              </button>
-            ))}
-          </div>
+          <p className="lead">{t('Dá para mudar depois, no sino da tela Hoje.')}</p>
+          <ToneChoice value={p.tone} onChange={(tn) => upd({ tone: tn })} />
         </div>
       )}
 

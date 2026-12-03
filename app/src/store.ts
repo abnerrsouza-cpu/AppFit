@@ -4,7 +4,7 @@ import { DICT } from './i18n-dict'
 // Na versão com servidor, troca-se este arquivo por chamadas ao Supabase.
 import { useEffect, useState } from 'react'
 
-export type Tone = 'parceiro' | 'treinador' | 'sargento'
+export type Tone = 'parceiro' | 'treinador' | 'sargento' | 'puto'
 
 export interface Meal {
   id: string
@@ -125,6 +125,8 @@ export interface AppState {
   firstRun?: 'aulas' | 'projeto' | 'treino'
   /** pausa a abertura com fotos ao abrir o app */
   introOff?: boolean
+  /** besteiras comidas por dia: horário e tipo */
+  junk?: Record<string, { at: string; kind: string }[]>
   trainDoneAt?: Record<string, string> // hora em que marcou o treino do dia (para a notificação de vencedor)
   waterLog?: Record<string, { at: string; ml: number; kind: string }[]> // cada registro de água
   trainAt?: Record<string, string> // horário que a pessoa disse que vai treinar, por dia

@@ -1,3 +1,7 @@
+import { InstallHowTo, isAndroid } from '../components/InstallGuide'
+import { TONE_KEY, ToneChoice } from '../components/ToneChoice'
+import { enableNotifications, isIOS, isStandalone, notifyStatus } from '../notify'
+import type { Tone } from '../store'
 import { useEffect, useState } from 'react'
 import { editPhoto } from '../components/PhotoEditor'
 import { type User, api, avatarUrl } from '../api'
@@ -5,7 +9,6 @@ import { Icon } from '../components/Icon'
 import { PhotoButtons } from '../components/PhotoButtons'
 import { Info } from '../components/Info'
 import { getLang, t } from '../i18n'
-import { isStandalone, notifyStatus } from '../notify'
 import { InstallStep, NotifyStep } from '../components/InstallGuide'
 import { toast } from '../components/Toast'
 import { compress } from '../photos'
@@ -37,6 +40,14 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [forgot, setForgot] = useState(false)
+  const mobile = isIOS() || isAndroid()
+  const standalone = isStandalone()
+  const [os, setOs] = useState<'ios' | 'android'>(isAndroid() ? 'android' : 'ios')
+  const [notif, setNotif] = useState(notifyStatus())
+  const needInstall = mode === 'criar' && mobile && !standalone
+  const [post, setPost] = useState<'' | 'relaxa' | 'tom'>('')
+  const [newUser, setNewUser] = useState<User | null>(null)
+  const [tone, setTone] = useState<Tone | undefined>()
   const [prov, setProv] = useState<{ google?: boolean; strava?: boolean }>({})
   const [socialMsg, setSocialMsg] = useState('')
   // Google/Strava ainda não ligados: leva para a criação de conta normal
@@ -79,7 +90,27 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
     setErr('')
     setBusy(true)
     try {
-      const r = mode === 'criar' ? await api.signup({ name: name.trim(), email: email.trim(), password, avatar, lang: getLang() }) : await api.login(email.trim(), password)
+      if (mode === 'criar') {
+        // só cria a conta com o app instalado e os avisos ligados: sem isso, o app não consegue cobrar
+        if (needInstall) {
+          setErr(t('Antes de criar a conta, coloque o app na tela de início (passo a passo lá em cima) e abra pelo ícone.'))
+          document.querySelector('.inst-first')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          return
+        }
+        if (notif !== 'granted' && notif !== 'unsupported') {
+          const st = await enableNotifications()
+          setNotif(st)
+          if (st !== 'granted') {
+            setErr(t('Para criar a conta, permita as notificações. É por elas que eu te cobro.'))
+            return
+          }
+        }
+        const r = await api.signup({ name: name.trim(), email: email.trim(), password, avatar, lang: getLang() })
+        setNewUser(r.user)
+        setPost('relaxa')
+        return
+      }
+      const r = await api.login(email.trim(), password)
       onUser(r.user)
     } catch (ex) {
       setErr((ex as Error).message)
@@ -88,12 +119,75 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
     }
   }
 
+  if (post === 'relaxa' && newUser)
+    return (
+      <div className="onb auth post">
+        <div className="onb-body post-body">
+          <span className="post-ic">
+            <Icon name="flame" size={40} />
+          </span>
+          <h1 className="display">{t('Relaxa.')}</h1>
+          <p className="lead">{t('Se não for assim, você não funciona. App na tela de início e notificação ligada é o que faz eu te cobrar o dia inteiro.')}</p>
+          <p className="post-go">{t('Bora pra cima.')}</p>
+        </div>
+        <div className="onb-foot">
+          <button type="button" className="cta" onClick={() => setPost('tom')}>
+            {t('Bora')}
+          </button>
+        </div>
+      </div>
+    )
+  if (post === 'tom' && newUser)
+    return (
+      <div className="onb auth post">
+        <div className="onb-body">
+          <h1>{t('Como você quer ser cobrado?')}</h1>
+          <p className="lead">{t('É o jeito das notificações e do treinador. Dá para trocar depois.')}</p>
+          <ToneChoice value={tone} onChange={setTone} />
+        </div>
+        <div className="onb-foot">
+          <button
+            type="button"
+            className="cta"
+            disabled={!tone}
+            onClick={() => {
+              try {
+                if (tone) localStorage.setItem(TONE_KEY, tone)
+              } catch {
+                /* ignora */
+              }
+              onUser(newUser)
+            }}
+          >
+            {t('Continuar')}
+          </button>
+        </div>
+      </div>
+    )
+
   return (
     <div className="onb auth">
       <div className="onb-body">
         <span className="brand-mark">
           <Icon name="flame" size={34} />
         </span>
+        {mode === 'criar' && mobile && !standalone && (
+          <section className="card inst-first">
+            <span className="inst-n">1</span>
+            <h2>{t('Primeiro: coloque o app na tela de início')}</h2>
+            <p>{t('Sem isso, eu não consigo te mandar notificação nem te cobrar. Leva 20 segundos.')}</p>
+            <div className="seg-tabs inst-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={os === 'ios'} className={os === 'ios' ? 'on' : ''} onClick={() => setOs('ios')}>
+                iPhone
+              </button>
+              <button type="button" role="tab" aria-selected={os === 'android'} className={os === 'android' ? 'on' : ''} onClick={() => setOs('android')}>
+                Android
+              </button>
+            </div>
+            <InstallHowTo os={os} />
+            <small className="muted">{t('Depois de abrir pelo ícone, você cria a conta por lá.')}</small>
+          </section>
+        )}
         <h1>
           {mode === 'criar' ? t('Crie sua conta') : t('Entre na sua conta')}
           <Info
@@ -183,7 +277,7 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
           </label>
           {err && <p className="form-err">{err}</p>}
           <button type="submit" className="cta" disabled={busy}>
-            {busy ? t('Enviando...') : mode === 'criar' ? t('Enviar solicitação de acesso') : t('Entrar')}
+            {busy ? t('Enviando...') : mode !== 'criar' ? t('Entrar') : needInstall ? t('Instale o app para criar a conta') : notif !== 'granted' && notif !== 'unsupported' ? t('Ativar avisos e criar conta') : t('Enviar solicitação de acesso')}
           </button>
           {mode === 'entrar' && (
             <button type="button" className="link" onClick={() => setForgot(!forgot)}>

@@ -81,11 +81,13 @@ const BANK: Record<Moment, Bank> = {
       'Levanta. Ninguém vai fazer por você. Dia {diaAtual}. Sem desculpa.',
       'Você pagou {pago} pra ser cobrado. Então ouve: hoje você cumpre o plano inteiro.',
     ],
+    puto: ['Acorda, porra. Dia {diaAtual} de {ciclo}. Hoje não tem choro.', 'Levanta dessa cama, caralho. Você prometeu: "{carta}"'],
   },
   refeicao: {
     parceiro: ['Hora de {refeicao}: {itens}. Comer o que está no plano é um carinho com você mesmo.'],
     treinador: ['{refeicao} agora: {itens}. Seguiu? À noite você vai ter que contar.'],
     sargento: ['{refeicao}. {itens}. Não é sugestão. É o plano que você aceitou.'],
+    puto: ['{refeicao}, porra: {itens}. Sem inventar moda.'],
   },
   treino: {
     parceiro: ['Seu treino de hoje é {treino}. Vai lá, mesmo que seja a versão curta.'],
@@ -94,6 +96,7 @@ const BANK: Record<Moment, Bank> = {
       '{treino}. Agora. A vontade não vem antes. Ela vem depois que você começa.',
       'Pular o {treino} hoje é escolher ser a mesma pessoa de sempre. Você pagou pra mudar.',
     ],
+    puto: ['{treino} às {hora}. Vai treinar, caralho. Desculpa não queima gordura.', 'Para de enrolar e vai pro {treino}, porra. Ninguém vai fazer por você.'],
   },
   checkin: {
     parceiro: ['Hora de prestar contas do dia, {nome}. Leva 2 minutos. Seja sincero, é só você aqui.'],
@@ -102,6 +105,7 @@ const BANK: Record<Moment, Bank> = {
       'Você pagou {pago} e só você usa. Esconder informação é se enganar.',
     ],
     sargento: ['Hora da verdade. Abre e conta como foi. Tudo. Inclusive o que você queria esconder.'],
+    puto: ['Presta contas, porra. E sem mentir, que quem se ferra é você.'],
   },
   checkin_atrasado: {
     parceiro: ['Você ainda não contou como foi seu dia. Sua sequência de {streak} dias está esperando.'],
@@ -113,11 +117,13 @@ const BANK: Record<Moment, Bank> = {
       'Sumiu? Isso tem nome: fuga. Você tem até meia-noite pra salvar {streak} dias.',
       'Hoje vale {custoDia}. Do jeito que está indo, foi dinheiro jogado fora.',
     ],
+    puto: ['Cadê a prestação de contas, caralho? {streak} dias vão pro lixo à meia-noite.', 'Sumiu de novo, porra? Abre essa merda e conta como foi.'],
   },
   semanal: {
     parceiro: ['Fim de semana: hora da foto e do peso. Ver a evolução é o melhor combustível.'],
     treinador: ['Check-in semanal. Foto, peso e a verdade sobre a semana. Faltam {diasRestantes} dias.'],
     sargento: ['Foto da semana. Sem filtro, sem ângulo esperto. Você quer a verdade ou um consolo?'],
+    puto: ['Foto da semana, porra. Sem filtro e sem ângulo malandro.'],
   },
   geral: {
     parceiro: ['Você não precisa de motivação, precisa de constância. Um dia de cada vez.'],
@@ -126,6 +132,7 @@ const BANK: Record<Moment, Bank> = {
       'Ninguém vai lembrar do seu dia ruim. Vão lembrar se você desistiu.',
     ],
     sargento: ['Seu "eu do futuro" está assistindo. Ele está orgulhoso ou com vergonha?'],
+    puto: ['Chega de desculpa, caralho. Ou faz, ou assume que não quer.'],
   },
 }
 
@@ -133,6 +140,7 @@ const NO_STREAK: Record<Tone, string> = {
   parceiro: 'Hoje pode ser o dia 1 da sua sequência. Ela só começa quando você presta contas.',
   treinador: 'Sua sequência está em zero. O dia 1 começa com a prestação de contas de hoje.',
   sargento: 'Zero dias de sequência. Zero. Presta contas hoje e para de começar do nada.',
+  puto: 'Zero dias de sequência, porra. Presta contas hoje e começa essa merda direito.',
 }
 
 export function nudge(s: AppState, moment: Moment, extra: Record<string, string> = {}, seed = daySeed()): string {
@@ -207,14 +215,14 @@ export function feedback(s: AppState, l: DailyLog): { title: string; body: strin
   if (score >= 8) {
     return {
       level: 'good',
-      title: t({ parceiro: 'Dia cumprido. Orgulho de você.', treinador: 'Dia pago. Isso é disciplina.', sargento: 'Cumpriu. Não fez mais que a obrigação. Amanhã de novo.' }[tone]),
+      title: t({ parceiro: 'Dia cumprido. Orgulho de você.', treinador: 'Dia pago. Isso é disciplina.', sargento: 'Cumpriu. Não fez mais que a obrigação. Amanhã de novo.', puto: 'Cumpriu, porra! É isso. Amanhã de novo.' }[tone]),
       body: fill(t('Sequência: {streak} dias. Faltam {diasRestantes}. O {custoDia} de hoje foi bem investido.'), c),
     }
   }
   if (score >= 5) {
     return {
       level: 'warn',
-      title: t({ parceiro: 'Dia ok. Dá pra apertar amanhã.', treinador: 'Meio-termo não muda corpo nenhum.', sargento: 'Meia boca. E meia boca é o que te trouxe até aqui.' }[tone]),
+      title: t({ parceiro: 'Dia ok. Dá pra apertar amanhã.', treinador: 'Meio-termo não muda corpo nenhum.', sargento: 'Meia boca. E meia boca é o que te trouxe até aqui.', puto: 'Meia boca, caralho. Amanhã é completo.' }[tone]),
       body:
         l.trained === 'nao'
           ? t('Faltou o treino. Amanhã ele vem primeiro, antes de qualquer desculpa aparecer.')
@@ -223,7 +231,7 @@ export function feedback(s: AppState, l: DailyLog): { title: string; body: strin
   }
   return {
     level: 'bad',
-    title: t({ parceiro: 'Dia difícil. Acontece, mas não vira hábito.', treinador: 'Hoje você perdeu pra você mesmo.', sargento: 'Hoje foi dinheiro jogado fora.' }[tone]),
+    title: t({ parceiro: 'Dia difícil. Acontece, mas não vira hábito.', treinador: 'Hoje você perdeu pra você mesmo.', sargento: 'Hoje foi dinheiro jogado fora.', puto: 'Hoje você se sabotou, porra. Amanhã não.' }[tone]),
     body: fill(t('Você escreveu: "{carta}" Pelo menos foi sincero, e isso conta. Amanhã é o dia de provar que hoje foi exceção.'), c),
   }
 }
@@ -232,4 +240,5 @@ export const toneLabel = (): Record<Tone, { name: string; desc: string }> => ({
   parceiro: { name: t('Parceiro'), desc: t('Firme, mas gentil') },
   treinador: { name: t('Treinador'), desc: t('Direto, sem enrolação') },
   sargento: { name: t('Sargento'), desc: t('Brutal. Só pra quem aguenta') },
+  puto: { name: t('Puto da vida'), desc: t('Xinga tudo. Sem filtro nenhum') },
 })

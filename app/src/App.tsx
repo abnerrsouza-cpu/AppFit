@@ -8,6 +8,7 @@ import { HowItWorks } from './components/HowItWorks'
 import { Celebrate } from './components/Celebrate'
 import { Victory } from './components/Victory'
 import { FirstWorkout } from './components/FirstWorkout'
+import { TourOffer } from './components/TourOffer'
 import { type Mission, levelOf, medals, projetoTodo, totalXP } from './game'
 import { Conquistas } from './screens/Conquistas'
 import { getLang, t } from './i18n'
@@ -24,6 +25,7 @@ import { Today } from './screens/Today'
 import { Ranking } from './screens/Ranking'
 import { Plano } from './screens/Plano'
 import { Agua } from './screens/Agua'
+import { Besteiras } from './screens/Besteiras'
 import { Detalhe, type DetailKind } from './screens/Detalhe'
 import { Toaster, toast } from './components/Toast'
 import { applyImport, captureImport, isDemoHost } from './migrate'
@@ -54,6 +56,7 @@ export default function App() {
   const [detail, setDetail] = useState<DetailKind>('treinos')
   const [pjSec, setPjSec] = useState<PjSec | undefined>(undefined)
   const [howAgain, setHowAgain] = useState(false)
+  const [tourOn, setTourOn] = useState(false)
   const [rankNotice, setRankNotice] = useState<string | null>(null)
   const [fpOpen, setFpOpen] = useState(false)
   const [coach, setCoach] = useState(false)
@@ -326,7 +329,16 @@ export default function App() {
 
   return (
     <div className="app">
-      {!intro && (howAgain || (!s.seenHow && !s.demo)) && (
+      {!intro && !howAgain && !s.seenHow && !s.demo && s.firstRun === 'aulas' && !tourOn && (
+        <TourOffer
+          onTour={() => setTourOn(true)}
+          onSkip={() => {
+            setState((st) => ({ ...st, seenHow: true, firstRun: 'projeto' }))
+            setTab('projeto')
+          }}
+        />
+      )}
+      {!intro && (howAgain || (!s.seenHow && !s.demo && (s.firstRun !== 'aulas' || tourOn))) && (
         <HowItWorks
           firstRun={s.firstRun === 'aulas' && !howAgain}
           moment={s.profile.moment}
@@ -437,9 +449,10 @@ export default function App() {
           }}
         />
       )}
+      {tab === 'besteiras' && <Besteiras s={s} onBack={() => setTab('inicio')} />}
       {tab === 'agua' && <Agua s={s} onBack={() => setTab('inicio')} />}
       {tab === 'ranking' && <Ranking online={!!user} notice={rankNotice} />}
-      {tab === 'menu' && <Menu s={s} user={user} onUser={setUser} onHow={() => setHowAgain(true)} onConquistas={() => setTab('conquistas')} onRanking={() => setTab('ranking')} onPlano={() => setTab('plano')} onAgua={() => setTab('agua')} onAdmin={isAdmin ? () => setTab('admin') : undefined} adminPending={pendingCount} onPreviewIntro={() => { introPreview.current = true; setIntro(true) }} onLogout={user ? logout : undefined} initialSec={menuSec} onOpened={() => setMenuSec(null)} />}
+      {tab === 'menu' && <Menu s={s} user={user} onUser={setUser} onHow={() => setHowAgain(true)} onConquistas={() => setTab('conquistas')} onRanking={() => setTab('ranking')} onPlano={() => setTab('plano')} onAgua={() => setTab('agua')} onBesteiras={() => setTab('besteiras')} onAdmin={isAdmin ? () => setTab('admin') : undefined} adminPending={pendingCount} onPreviewIntro={() => { introPreview.current = true; setIntro(true) }} onLogout={user ? logout : undefined} initialSec={menuSec} onOpened={() => setMenuSec(null)} />}
       {tab === 'admin' && isAdmin && <Admin onPending={(n) => { setPendingCount(n); if (n !== pendingNames.length) setPendingNames([]) }} onBack={() => setTab('menu')} />}
       <Toaster />
       <BottomNav

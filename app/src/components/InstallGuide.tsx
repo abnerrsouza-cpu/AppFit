@@ -5,7 +5,7 @@ import { t } from '../i18n'
 import { enableNotifications, isIOS, isStandalone, notifyStatus } from '../notify'
 import { Icon } from './Icon'
 
-const isAndroid = () => /android/i.test(navigator.userAgent)
+export const isAndroid = () => /android/i.test(navigator.userAgent)
 
 function Sub({ list }: { list: React.ReactNode[] }) {
   return (
@@ -24,7 +24,14 @@ function Sub({ list }: { list: React.ReactNode[] }) {
 export function InstallStep() {
   const installed = isStandalone()
   if (installed) return <p className="ig-ok">{t('Pronto: você já está usando o app pelo ícone.')}</p>
-  if (isIOS())
+  if (isIOS()) return <InstallHowTo os="ios" />
+  if (isAndroid()) return <InstallHowTo os="android" />
+  return <InstallHowTo os="desktop" />
+}
+
+/** Passo a passo de um sistema específico (para as abas iPhone / Android). */
+export function InstallHowTo({ os }: { os: 'ios' | 'android' | 'desktop' }) {
+  if (os === 'ios')
     return (
       <Sub
         list={[
@@ -37,7 +44,7 @@ export function InstallStep() {
         ]}
       />
     )
-  if (isAndroid())
+  if (os === 'android')
     return (
       <Sub
         list={[
