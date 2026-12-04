@@ -171,9 +171,13 @@ export function Today({ s, user, go, goMenu, openCheckin, owes, onMission, openC
             <b className="low-h">{lowTitle}</b>
             {getProjeto(s).vision.why?.trim() && <p className="low-why">"{getProjeto(s).vision.why}"</p>}
             <span className="low-m">{t('Missão de hoje: chegar na academia')}</span>
-            <button type="button" className="cta" onClick={openCoach}>
-              {t('Falar com o treinador')}
-            </button>
+            {s.trainAt?.[key] ? (
+              <TrainAtPromise at={s.trainAt[key]} onCoach={openCoach} />
+            ) : (
+              <button type="button" className="cta" onClick={openCoach}>
+                {t('Falar com o treinador')}
+              </button>
+            )}
             <button type="button" className="low-ok" onClick={() => setState((x) => ({ ...x, checks: { ...x.checks, [key]: { ...(x.checks[key] || {}), gym: true } } }))}>
               <Icon name="check" size={16} stroke={3} /> {t('Cheguei na academia')}
             </button>
@@ -677,7 +681,7 @@ function PlanCard({ s, go }: { s: AppState; go: (tab: Tab) => void }) {
         </span>
         <span>
           <small>{t('Treino')}</small>
-          <b>{wk ? `${wk.title} · ${p.trainTime}` : p.workouts.some((w) => w.items.trim()) ? t('Descanso') : t('Ficha não cadastrada')}</b>
+          <b>{wk ? `${wk.title} · ${s.trainAt?.[today()] || p.trainTime}` : p.workouts.some((w) => w.items.trim()) ? t('Descanso') : t('Ficha não cadastrada')}</b>
         </span>
       </span>
       <span className="plan-card-row">
@@ -688,6 +692,25 @@ function PlanCard({ s, go }: { s: AppState; go: (tab: Tab) => void }) {
           <small>{t('Próxima refeição')}</small>
           <b>{next ? `${next.name} · ${next.time}` : planMeals(p).length ? t('Nenhuma pendente') : t('Dieta não cadastrada')}</b>
         </span>
+      </span>
+    </button>
+  )
+}
+
+/** Horário que a pessoa combinou com o treinador hoje: lembra a promessa e conta o tempo. */
+function TrainAtPromise({ at, onCoach }: { at: string; onCoach?: () => void }) {
+  const [h, m] = at.split(':').map(Number)
+  const now = new Date()
+  const diff = h * 60 + m - (now.getHours() * 60 + now.getMinutes())
+  const left = diff > 0 ? (diff >= 60 ? t('Faltam {h}h{m}', { h: Math.floor(diff / 60), m: diff % 60 ? String(diff % 60).padStart(2, '0') : '' }) : t('Faltam {n} min', { n: diff })) : ''
+  return (
+    <button type="button" className={`low-promise ${diff <= 0 ? 'late' : ''}`} onClick={onCoach}>
+      <span className="low-promise-ic">
+        <Icon name="watch" size={20} />
+      </span>
+      <span>
+        <b>{diff > -15 ? t('Você disse que vai às {h}', { h: at }) : t('Você disse que ia às {h}', { h: at })}</b>
+        <small>{diff > 60 ? t('{l}. Deixa a roupa separada.', { l: left }) : diff > 0 ? t('{l}. Hora de se arrumar.', { l: left }) : diff > -15 ? t('É agora. Roupa, garrafa e porta.') : t('Ainda dá tempo. Toque e fale com o treinador.')}</small>
       </span>
     </button>
   )

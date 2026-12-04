@@ -11133,3 +11133,39 @@ html:has(.app) #root {
   font-size: 1.15rem;
   line-height: 1;
 }
+.low-promise {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 14px 30px -14px rgba(47, 123, 255, 0.8);
+}
+.low-promise.late {
+  background: linear-gradient(135deg, #ff7a45, #d9363e);
+}
+.low-promise > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.low-promise b {
+  font-size: 1.1rem;
+}
+.low-promise small {
+  color: rgba(255, 255, 255, 0.88);
+}
+.low-promise-ic {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.2);
+}
