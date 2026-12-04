@@ -11175,3 +11175,13 @@ html:has(.app) #root {
 .open-hint svg {
   vertical-align: -2px;
 }
+.promise-top {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.promise-top small {
+  padding: 0 6px;
+  line-height: 1.35;
+}

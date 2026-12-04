@@ -213,6 +213,12 @@ export function Today({ s, user, go, goMenu, openCheckin, owes, onMission, openC
       )}
       {view === 'geral' && !focus && (
         <>
+          {!!s.trainAt?.[key] && !trainedOn(s, key) && !checks.gym && (
+            <div className="promise-top">
+              <TrainAtPromise at={s.trainAt[key]} onCoach={openCoach} />
+              <small className="muted">{t('Você marcou o horário, então o app está liberado. Se passar do horário sem treinar, ele bloqueia de novo.')}</small>
+            </div>
+          )}
           {atRisk && (
             <button type="button" className="risk" onClick={openCheckin}>
               <span className="risk-ic">

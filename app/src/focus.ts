@@ -9,5 +9,12 @@ export function trainLocked(s: AppState) {
   const c = s.checks[today()] || {}
   const log = s.daily[today()]
   if (c.train || c.gym || log) return false
+  // marcou horário de treino: libera o app até o horário (com 30 min de folga); passou e não foi, bloqueia de novo
+  const at = s.trainAt?.[today()]
+  if (at) {
+    const [h, m] = at.split(':').map(Number)
+    const now = new Date()
+    if (now.getHours() * 60 + now.getMinutes() <= h * 60 + m + 30) return false
+  }
   return true
 }
