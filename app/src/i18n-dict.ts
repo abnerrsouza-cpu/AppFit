@@ -878,6 +878,7 @@ export const DICT: Record<string, [string, string]> = {
   "Libera depois do treino": ["Unlocks after your workout", "Se libera después del entreno"],
   "Libera às 20h": ["Unlocks at 8 PM", "Se libera a las 20h"],
   "Liberado": ["Unlocked", "Liberado"],
+  "Liberado agora": ["Available now", "Disponible ahora"],
   "Liga um disparo de cobrança a cada 5 minutos para você ver como chega no celular. Funciona com o app aberto. Desligue quando terminar.": ["Sends a reminder every 5 minutes so you can see how it arrives on your phone. Works with the app open. Turn it off when you're done.", "Envía una exigencia cada 5 minutos para que veas cómo llega al celular. Funciona con la app abierta. Apágalo cuando termines."],
   "Ligado. Deixe o app aberto para receber.": ["On. Keep the app open to receive them.", "Activado. Deja la app abierta para recibirlos."],
   "Ligue Permitir Notificações.": ["Turn on Allow Notifications.", "Activa Permitir notificaciones."],

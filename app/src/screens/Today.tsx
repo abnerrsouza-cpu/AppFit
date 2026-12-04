@@ -183,7 +183,11 @@ export function Today({ s, user, go, goMenu, openCheckin, owes, onMission, openC
             </button>
           </section>
           <PlanCard s={s} go={go} />
+          <p className="ttl hint open-hint">
+            <Icon name="check" size={14} stroke={3} /> {t('Liberado agora')}
+          </p>
           <WaterCard s={s} onOpen={() => go('agua')} />
+          <JunkCard s={s} onOpen={() => go('besteiras')} />
           <p className="ttl hint">
             <Icon name="lock" size={14} /> {t('Libera depois do treino')}
           </p>

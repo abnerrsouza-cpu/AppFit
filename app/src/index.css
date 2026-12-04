@@ -11169,3 +11169,9 @@ html:has(.app) #root {
   place-items: center;
   background: rgba(255, 255, 255, 0.2);
 }
+.open-hint {
+  color: #15803d !important;
+}
+.open-hint svg {
+  vertical-align: -2px;
+}
