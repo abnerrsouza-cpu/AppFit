@@ -13,7 +13,7 @@ export const JUNK = [
   { kind: 'bolacha', emoji: '🍪', label: 'Bolacha' },
   { kind: 'doce', emoji: '🍫', label: 'Doce' },
   { kind: 'sorvete', emoji: '🍦', label: 'Sorvete' },
-  { kind: 'refri', emoji: '🥤', label: 'Refrigerante' },
+  { kind: 'refri', emoji: '🥤', label: 'Refri' },
   { kind: 'alcool', emoji: '🍺', label: 'Bebida alcoólica' },
   { kind: 'outro', emoji: '🍩', label: 'Outra besteira' },
 ] as const

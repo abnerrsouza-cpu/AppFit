@@ -11101,3 +11101,35 @@ html:has(.app) #root {
 .dt-bar span.bst-bad {
   background: var(--bad, #dc2626);
 }
+
+/* besteiras no estilo do cartão de água */
+.junk {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 26px;
+  border: 0;
+  color: #fff;
+}
+.junk.clean {
+  background: linear-gradient(160deg, #4ade80 0%, #22b573 45%, #128a5a 100%);
+  box-shadow: 0 14px 30px -16px rgba(18, 138, 90, 0.7);
+}
+.junk.dirty {
+  background: linear-gradient(160deg, #ffa24d 0%, #f26a3d 45%, #d9363e 100%);
+  box-shadow: 0 14px 30px -16px rgba(217, 54, 62, 0.7);
+}
+.junk .water-btns button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.junk-q {
+  font-size: 1.15rem;
+  line-height: 1;
+}
