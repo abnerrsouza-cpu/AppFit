@@ -28,6 +28,18 @@ function nextTimes(n = 3) {
   return out
 }
 
+/** Acha um horário no que a pessoa escreveu: "16h", "16:30", "às 4 da tarde", "7 da noite". */
+export function timeFromText(txt: string): string | null {
+  const l = txt.toLowerCase()
+  const m = l.match(/(?:^|[^\d])([01]?\d|2[0-3])\s*(?:h|:|horas?)\s*([0-5]\d)?(?!\d)/) || l.match(/(?:[àa]s|as|at|a las)\s+([01]?\d|2[0-3])(?:[:h]([0-5]\d))?(?!\d)/) || l.match(/(?:^|[^\d])([01]?\d)()\s*(?:da|de la|in the)\s*(?:manh|tarde|noite|morning|afternoon|evening|night|ma[ñn]ana|noche)/)
+  if (!m) return null
+  let h = Number(m[1])
+  const min = Number(m[2] || 0)
+  if (h < 12 && /tarde|noite|afternoon|evening|night|pm|noche/.test(l)) h += 12
+  if (h > 23 || min > 59) return null
+  return `${pad(h)}:${pad(min)}`
+}
+
 /** Abre sozinha? Dia de treino (ou sem ficha), treino ainda não feito, e o horário não marcado ou já passou. */
 export function coachShouldOpen(s: AppState) {
   if (s.firstRun) return false
@@ -211,6 +223,8 @@ export function CoachChat({ s, onClose, online }: { s: AppState; onClose: () => 
     setText('')
     me(txt)
     setOpts([])
+    const typed = timeFromText(txt)
+    if (typed && !/amanh|tomorrow|mañana/i.test(txt)) setTime(typed)
     if (ai) {
       setTyping(true)
       try {
@@ -230,10 +244,45 @@ export function CoachChat({ s, onClose, online }: { s: AppState; onClose: () => 
         setTyping(false)
       }
     }
-    // sem IA: entende por palavras e responde com o roteiro
-    const l = txt.toLowerCase()
-    const k: Obj = /dor|les|machuc|pain|injur|dolor/.test(l) ? 'dor' : /cans|sono|tired|exhaust|cansad/.test(l) ? 'cansado' : /tempo|trabalh|corrid|time|busy|work|tiempo|trabaj/.test(l) ? 'tempo' : /trist|ansie|depre|sad|anx|cabe/.test(l) ? 'cabeca' : 'vontade'
-    refute(k)
+    reply(txt)
+  }
+
+  /** Sem IA: entende horário, sim/não e o motivo, e responde com o roteiro (sem repetir argumento). */
+  function reply(txt: string) {
+    const l = txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    const neg = /\b(nao|no|nope|never|nunca)\b|hoje nao|nao vou|nao da|sem chance/.test(l)
+    const k: Obj | null = /dor|lesao|machuc|pain|injur|dolor/.test(l)
+      ? 'dor'
+      : /cans|sono|tired|exhaust/.test(l)
+        ? 'cansado'
+        : /tempo|trabalh|corrid|busy|work|tiempo|trabaj|reuniao/.test(l)
+          ? 'tempo'
+          : /trist|ansie|depre|sad|anx|cabeca/.test(l)
+            ? 'cabeca'
+            : /preguic|vontade|desanim|lazy|motiv|ganas/.test(l)
+              ? 'vontade'
+              : null
+    const h = timeFromText(txt)
+    // marcou horário: anota e acompanha
+    if (h && !neg) {
+      if (/amanha|tomorrow|manana/.test(l)) {
+        setTime(h, ymd(addDays(new Date(), 1)))
+        return say([t('Anotado: amanhã às {h}. Te cobro.', { h })], [{ label: t('Fechado'), go: onClose }])
+      }
+      setTime(h)
+      const [hh, mm] = h.split(':').map(Number)
+      const soon = hh * 60 + mm - (new Date().getHours() * 60 + new Date().getMinutes()) <= 20
+      return soon ? going() : scheduled(h)
+    }
+    if (k) return refute(k)
+    if (neg) return why_()
+    // topou, mas sem horário: pergunta o horário (ou já manda ir, se já tem)
+    if (/\b(vou|bora|beleza|blz|sim|ok|okay|fechado|combinado|partiu|indo|claro|topo|yes|sure|vamos|dale|listo)\b/.test(l)) {
+      if (at) return going()
+      return say([t('Boa! Que horas?')], timeOpts())
+    }
+    // não entendi: pergunta em vez de chutar
+    say([t('Entendi. E o que pode te atrapalhar hoje?')], [{ label: t('Nada, eu vou'), go: () => (me(t('Nada, eu vou')), at ? going() : askTime()) }, ...objectionOpts()])
   }
 
   return (
