@@ -104,8 +104,8 @@ function lessons(): Lesson[] {
     {
       icon: 'droplet',
       tone: 'mint',
-      title: 'Água: um toque por copo',
-      points: ['Bebeu? Toque no copo, na garrafinha ou na garrafa.', 'A meta é calculada pelo seu peso.', 'Se você cumprir treino, dieta e cardio, eu fico em cima até você bater a água.'],
+      title: 'Água e besteiras: um toque',
+      points: ['Bebeu? Toque no copo, na garrafinha ou na garrafa.', 'Comeu fora do plano? Anote no controle de besteiras. A meta é zero.', 'Se você cumprir treino, dieta e cardio, eu fico em cima até você bater a água.'],
       mock: (
         <span className="lm lm-agua">
           {[
