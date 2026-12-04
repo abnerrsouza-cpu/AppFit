@@ -11185,3 +11185,25 @@ html:has(.app) #root {
   padding: 0 6px;
   line-height: 1.35;
 }
+.inst-step {
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.tour-card .inst-step {
+  align-self: center;
+}
+.notif-ic {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+}
+.notif-fix {
+  width: 100%;
+  text-align: left;
+}

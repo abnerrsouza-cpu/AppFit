@@ -1,6 +1,6 @@
 import { InstallHowTo, isAndroid } from '../components/InstallGuide'
 import { TONE_KEY, ToneChoice } from '../components/ToneChoice'
-import { enableNotifications, isIOS, isStandalone, notifyStatus } from '../notify'
+import { enableNotifications, isIOS, isStandalone, notifyStatus, subscribePush } from '../notify'
 import type { Tone } from '../store'
 import { useEffect, useState } from 'react'
 import { editPhoto } from '../components/PhotoEditor'
@@ -48,6 +48,7 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
   const [post, setPost] = useState<'' | 'relaxa' | 'tom'>('')
   const [newUser, setNewUser] = useState<User | null>(null)
   const [tone, setTone] = useState<Tone | undefined>()
+  const [notifLater, setNotifLater] = useState(false)
   const [prov, setProv] = useState<{ google?: boolean; strava?: boolean }>({})
   const [socialMsg, setSocialMsg] = useState('')
   // Google/Strava ainda não ligados: leva para a criação de conta normal
@@ -106,6 +107,8 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
           }
         }
         const r = await api.signup({ name: name.trim(), email: email.trim(), password, avatar, lang: getLang() })
+        // liga o celular à conta já agora: é assim que chega o aviso "conta aprovada"
+        void subscribePush()
         setNewUser(r.user)
         setPost('relaxa')
         return
@@ -165,15 +168,56 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
       </div>
     )
 
+  // instalado, mas sem notificação: pop-up pedindo para ativar antes de criar a conta
+  const askNotif = mode === 'criar' && mobile && standalone && notif !== 'granted' && notif !== 'unsupported' && !notifLater
   return (
     <div className="onb auth">
+      {askNotif && (
+        <div className="tour-bg" role="dialog" aria-modal="true" aria-label={t('Ative as notificações')}>
+          <div className="tour-card">
+            <span className="tour-ic notif-ic">
+              <Icon name="bell" size={34} />
+            </span>
+            <span className="inst-step">{t('Passo 2 de 3')}</span>
+            <h2>{t('Ative as notificações')}</h2>
+            <p>{t('É por elas que eu te cobro o dia inteiro e te aviso quando sua conta for aprovada.')}</p>
+            {notif === 'denied' ? (
+              <ol className="ig-sub notif-fix">
+                {(isIOS()
+                  ? [t('Abra os Ajustes do iPhone e toque em Notificações.'), t('Toque em "Sem Desculpa" e ligue "Permitir Notificações".'), t('Volte para o app.')]
+                  : [t('Toque no cadeado ao lado do endereço do site.'), t('Em Permissões, libere Notificações.'), t('Recarregue o app.')]
+                ).map((x, i) => (
+                  <li key={i}>
+                    <span>{i + 1}</span>
+                    <div>{x}</div>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <button
+                type="button"
+                className="cta"
+                onClick={async () => {
+                  const st = await enableNotifications()
+                  setNotif(st)
+                }}
+              >
+                <Icon name="bell" size={18} /> {t('Ativar notificações')}
+              </button>
+            )}
+            <button type="button" className="link" onClick={() => setNotifLater(true)}>
+              {notif === 'denied' ? t('Já liberei, continuar') : t('Agora não')}
+            </button>
+          </div>
+        </div>
+      )}
       <div className="onb-body">
         <span className="brand-mark">
           <Icon name="flame" size={34} />
         </span>
         {mode === 'criar' && mobile && !standalone && (
           <section className="card inst-first">
-            <span className="inst-n">1</span>
+            <span className="inst-step">{t('Passo 1 de 3')}</span>
             <h2>{t('Primeiro: coloque o app na tela de início')}</h2>
             <p>{t('Sem isso, eu não consigo te mandar notificação nem te cobrar. Leva 20 segundos.')}</p>
             <div className="seg-tabs inst-tabs" role="tablist">
@@ -188,6 +232,7 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
             <small className="muted">{t('Depois de abrir pelo ícone, você cria a conta por lá.')}</small>
           </section>
         )}
+        {mode === 'criar' && mobile && standalone && <span className="inst-step">{t('Passo 3 de 3')}</span>}
         <h1>
           {mode === 'criar' ? t('Crie sua conta') : t('Entre na sua conta')}
           <Info
@@ -310,6 +355,9 @@ export function Auth({ s, onUser }: { s: AppState; onUser: (u: User) => void }) 
 
 /** Conta criada, aguardando o admin aprovar (ou recusada). */
 export function Pending({ user, onUser, onLogout }: { user: User; onUser: (u: User) => void; onLogout: () => void }) {
+  useEffect(() => {
+    void subscribePush()
+  }, [])
   useEffect(() => {
     const check = () => api.me().then((r) => r.user.status !== user.status && onUser(r.user)).catch(() => {})
     const id = window.setInterval(check, 20_000)

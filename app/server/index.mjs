@@ -425,7 +425,7 @@ route('POST', '/api/admin/users/:id/:action', async (req, res, p) => {
   if (!actions[p.action]) throw new HttpError(404, 'Ação desconhecida')
   if (id === admin.id && p.action !== 'pause' && p.action !== 'unpause') throw new HttpError(400, 'Você não pode fazer isso com a sua própria conta')
   await q(actions[p.action], [id])
-  if (p.action === 'approve') sendToUser(id, { title: 'Acesso liberado', body: 'Sua conta foi aprovada. Abra o app e comece o dia 1.', kind: 'admin' }).catch(() => {})
+  if (p.action === 'approve') sendToUser(id, { title: 'Conta aprovada, bora treinar 💪🎉', body: 'Seu acesso foi liberado. Abra o app e comece o dia 1.', kind: 'admin', url: '/' }).catch(() => {})
   send(res, 200, { ok: true })
 })
 
